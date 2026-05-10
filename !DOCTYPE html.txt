@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Busy Bazar</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #f1f1f1;
+}
+
+header {
+    background: #ff6f00;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+.container {
+    width: 90%;
+    margin: auto;
+}
+
+.form-box {
+    background: white;
+    padding: 15px;
+    margin: 20px 0;
+    border-radius: 8px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+}
+
+button {
+    padding: 10px;
+    border: none;
+    cursor: pointer;
+}
+
+.add-btn {
+    background: green;
+    color: white;
+    width: 100%;
+}
+
+.delete-btn {
+    background: red;
+    color: white;
+    margin-top: 5px;
+    width: 100%;
+}
+
+.products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+    <h1>🛒 Busy Bazar</h1>
+</header>
+
+<div class="container">
+
+    <div class="form-box">
+        <h2>Add Product</h2>
+        <input type="text" id="name" placeholder="Product Name">
+        <input type="number" id="price" placeholder="Price">
+        <input type="file" id="image">
+        <textarea id="desc" placeholder="Product Description"></textarea>
+        <button class="add-btn" onclick="addProduct()">Add Product</button>
+    </div>
+
+    <h2>Products</h2>
+    <div class="products" id="productList"></div>
+
+</div>
+
+<script>
+
+let products = JSON.parse(localStorage.getItem("products")) || [];
+
+function saveData() {
+    localStorage.setItem("products", JSON.stringify(products));
+}
+
+function addProduct() {
+    let name = document.getElementById("name").value;
+    let price = document.getElementById("price").value;
+    let desc = document.getElementById("desc").value;
+    let file = document.getElementById("image").files[0];
+
+    if(name === "" || price === "" || !file) {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    let reader = new FileReader();
+
+    reader.onload = function(e) {
+        let product = {
+            name: name,
+            price: price,
+            desc: desc,
+            image: e.target.result
+        };
+
+        products.push(product);
+        saveData();
+        displayProducts();
+    }
+
+    reader.readAsDataURL(file);
+}
+
+function deleteProduct(index) {
+    products.splice(index, 1);
+    saveData();
+    displayProducts();
+}
+
+function displayProducts() {
+    let list = document.getElementById("productList");
+    list.innerHTML = "";
+
+    products.forEach((p, index) => {
+        list.innerHTML += `
+        <div class="card">
+            <img src="${p.image}">
+            <h3>${p.name}</h3>
+            <p>Price: ${p.price} ৳</p>
+            <p>${p.desc}</p>
+            <button class="delete-btn" onclick="deleteProduct(${index})">Delete</button>
+        </div>
+        `;
+    });
+}
+
+displayProducts();
+
+</script>
+
+</body>
+</html>
